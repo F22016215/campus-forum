@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: campus-forum
+    env: python
+    buildCommand: |
+      pip install -r requirements.txt
+      python manage.py collectstatic --noinput
+      python manage.py migrate
+    startCommand: gunicorn campus_forum.wsgi:application
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com,.render.com"
+    plan: free
+    region: singapore  # 新加坡节点，国内访问更快
+    healthCheckPath: /
+    autoscaling:
+      max: 1  # 免费版只能运行1个实例
