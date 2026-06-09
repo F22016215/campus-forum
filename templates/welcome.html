@@ -1,0 +1,1265 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}上海杉达学院 - 校园论坛{% endblock %}</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ========== 全屏登录页 v5.0 - 流星宇宙版 ========== */
+        :root {
+            --primary-cyan: #00D9FF;
+            --primary-purple: #7C3AED;
+            --accent-gold: #F59E0B;
+            --accent-pink: #FF6B9D;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glow-blue: rgba(0, 217, 255, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body.login-page {
+            min-height: 100vh;
+            background: #030014;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ========== 动态宇宙背景 ========== */
+        .cosmic-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        /* 渐变光球 */
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: orbFloat 20s ease-in-out infinite;
+        }
+
+        .glow-orb.orb-1 {
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(0, 217, 255, 0.35) 0%, transparent 70%);
+            top: -250px;
+            left: -150px;
+            animation-delay: 0s;
+        }
+
+        .glow-orb.orb-2 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.45) 0%, transparent 70%);
+            bottom: -200px;
+            right: -150px;
+            animation-delay: -7s;
+        }
+
+        .glow-orb.orb-3 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255, 107, 157, 0.25) 0%, transparent 70%);
+            top: 60%;
+            left: 30%;
+            transform: translate(-50%, -50%);
+            animation-delay: -14s;
+        }
+
+        .glow-orb.orb-4 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.2) 0%, transparent 70%);
+            top: 20%;
+            right: 10%;
+            animation-delay: -5s;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(60px, -40px) scale(1.15); }
+            50% { transform: translate(-40px, 60px) scale(0.9); }
+            75% { transform: translate(-60px, -30px) scale(1.1); }
+        }
+
+        /* ========== 流星效果 ========== */
+        .meteor-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .meteor {
+            position: absolute;
+            width: 2px;
+            height: 80px;
+            background: linear-gradient(to bottom, 
+                rgba(255, 255, 255, 0) 0%,
+                rgba(0, 217, 255, 0.8) 20%,
+                rgba(255, 255, 255, 1) 50%,
+                rgba(0, 217, 255, 0.6) 80%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            border-radius: 50%;
+            animation: meteorFall linear infinite;
+            transform-origin: top center;
+            box-shadow: 
+                0 0 10px rgba(0, 217, 255, 0.8),
+                0 0 20px rgba(0, 217, 255, 0.4),
+                0 0 40px rgba(0, 217, 255, 0.2);
+        }
+
+        .meteor::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 
+                0 0 10px white,
+                0 0 20px rgba(0, 217, 255, 0.8),
+                0 0 30px rgba(0, 217, 255, 0.5);
+        }
+
+        .meteor::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 150px;
+            background: linear-gradient(to bottom,
+                rgba(0, 217, 255, 0.4) 0%,
+                rgba(0, 217, 255, 0) 100%
+            );
+            filter: blur(3px);
+        }
+
+        @keyframes meteorFall {
+            0% {
+                transform: translateY(-100px) rotate(45deg);
+                opacity: 1;
+            }
+            70% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(calc(100vh + 200px)) rotate(45deg);
+                opacity: 0;
+            }
+        }
+
+        /* 流星变体 - 不同角度和速度 */
+        .meteor.slow {
+            animation-duration: 3.5s;
+            height: 60px;
+        }
+
+        .meteor.fast {
+            animation-duration: 1.8s;
+            height: 100px;
+            width: 3px;
+        }
+
+        .meteor.long {
+            animation-duration: 4s;
+            height: 120px;
+        }
+
+        .meteor.gold {
+            background: linear-gradient(to bottom, 
+                rgba(255, 255, 255, 0) 0%,
+                rgba(245, 158, 11, 0.8) 20%,
+                rgba(255, 255, 255, 1) 50%,
+                rgba(245, 158, 11, 0.6) 80%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            box-shadow: 
+                0 0 10px rgba(245, 158, 11, 0.8),
+                0 0 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .meteor.gold::before {
+            box-shadow: 
+                0 0 10px white,
+                0 0 20px rgba(245, 158, 11, 0.8),
+                0 0 30px rgba(245, 158, 11, 0.5);
+        }
+
+        .meteor.purple {
+            background: linear-gradient(to bottom, 
+                rgba(255, 255, 255, 0) 0%,
+                rgba(124, 58, 237, 0.8) 20%,
+                rgba(255, 255, 255, 1) 50%,
+                rgba(124, 58, 237, 0.6) 80%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            box-shadow: 
+                0 0 10px rgba(124, 58, 237, 0.8),
+                0 0 20px rgba(124, 58, 237, 0.4);
+        }
+
+        /* ========== 星空粒子 ========== */
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        .star.small {
+            width: 1px;
+            height: 1px;
+            box-shadow: 0 0 2px white;
+        }
+
+        .star.medium {
+            width: 2px;
+            height: 2px;
+            box-shadow: 0 0 4px white, 0 0 6px rgba(0, 217, 255, 0.3);
+        }
+
+        .star.large {
+            width: 3px;
+            height: 3px;
+            box-shadow: 
+                0 0 6px white,
+                0 0 10px rgba(0, 217, 255, 0.5),
+                0 0 15px rgba(0, 217, 255, 0.3);
+        }
+
+        .star.colored {
+            box-shadow: 
+                0 0 6px var(--primary-cyan),
+                0 0 10px var(--primary-cyan);
+        }
+
+        .star.colored-gold {
+            box-shadow: 
+                0 0 6px var(--accent-gold),
+                0 0 10px var(--accent-gold);
+        }
+
+        .star.colored-purple {
+            box-shadow: 
+                0 0 6px var(--primary-purple),
+                0 0 10px var(--primary-purple);
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.3); }
+        }
+
+        /* ========== 动态网格 ========== */
+        .mesh-gradient {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(at 20% 30%, rgba(0, 217, 255, 0.12) 0px, transparent 50%),
+                radial-gradient(at 80% 20%, rgba(124, 58, 237, 0.12) 0px, transparent 50%),
+                radial-gradient(at 40% 70%, rgba(255, 107, 157, 0.08) 0px, transparent 40%),
+                radial-gradient(at 70% 50%, rgba(245, 158, 11, 0.06) 0px, transparent 30%);
+            animation: meshShift 15s ease-in-out infinite;
+        }
+
+        @keyframes meshShift {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* ========== 浮动的几何图形 ========== */
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .shape {
+            position: absolute;
+            border: 1px solid rgba(0, 217, 255, 0.1);
+            animation: shapeFloat 25s ease-in-out infinite;
+        }
+
+        .shape.circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            top: 15%;
+            left: 8%;
+            animation-delay: -5s;
+        }
+
+        .shape.square {
+            width: 70px;
+            height: 70px;
+            top: 65%;
+            right: 12%;
+            animation-delay: -10s;
+            transform: rotate(45deg);
+        }
+
+        .shape.triangle {
+            width: 0;
+            height: 0;
+            border: none;
+            border-left: 50px solid transparent;
+            border-right: 50px solid transparent;
+            border-bottom: 86px solid rgba(124, 58, 237, 0.08);
+            top: 25%;
+            right: 18%;
+            animation-delay: -15s;
+        }
+
+        .shape.diamond {
+            width: 50px;
+            height: 50px;
+            border: 1px solid rgba(245, 158, 11, 0.15);
+            top: 70%;
+            left: 15%;
+            animation-delay: -8s;
+            transform: rotate(45deg);
+        }
+
+        @keyframes shapeFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.3; }
+            50% { transform: translateY(-40px) rotate(180deg); opacity: 0.7; }
+        }
+
+        /* ========== 萤火虫效果 ========== */
+        .fireflies {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .firefly {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 10px var(--accent-gold),
+                0 0 20px var(--accent-gold),
+                0 0 30px rgba(245, 158, 11, 0.5);
+            animation: fireflyFloat 8s ease-in-out infinite;
+        }
+
+        @keyframes fireflyFloat {
+            0%, 100% {
+                opacity: 0.2;
+                transform: translate(0, 0) scale(1);
+            }
+            25% {
+                opacity: 1;
+                transform: translate(30px, -20px) scale(1.2);
+            }
+            50% {
+                opacity: 0.5;
+                transform: translate(-20px, 30px) scale(0.8);
+            }
+            75% {
+                opacity: 0.8;
+                transform: translate(10px, -10px) scale(1.1);
+            }
+        }
+
+        /* ========== 登录容器 ========== */
+        .login-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* ========== 主卡片 - 玻璃拟态Pro ========== */
+        .login-card {
+            width: 100%;
+            max-width: 1050px;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            background: linear-gradient(135deg, rgba(15, 15, 35, 0.7) 0%, rgba(5, 5, 20, 0.85) 100%);
+            backdrop-filter: blur(50px);
+            -webkit-backdrop-filter: blur(50px);
+            border: 1px solid rgba(0, 217, 255, 0.15);
+            border-radius: 36px;
+            overflow: hidden;
+            box-shadow: 
+                0 0 100px rgba(0, 217, 255, 0.12),
+                0 0 150px rgba(124, 58, 237, 0.08),
+                inset 0 0 80px rgba(255, 255, 255, 0.02);
+            animation: cardReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes cardReveal {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.95);
+                filter: blur(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        /* ========== 左侧品牌区 ========== */
+        .login-brand {
+            background: linear-gradient(180deg, rgba(0, 217, 255, 0.1) 0%, rgba(124, 58, 237, 0.1) 100%);
+            padding: 60px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 装饰性圆环 */
+        .brand-rings {
+            position: absolute;
+            width: 450px;
+            height: 450px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 1px solid rgba(0, 217, 255, 0.12);
+            border-radius: 50%;
+            animation: ringPulse 8s ease-in-out infinite;
+        }
+
+        .ring:nth-child(1) { width: 100%; height: 100%; animation-delay: 0s; }
+        .ring:nth-child(2) { width: 78%; height: 78%; animation-delay: -2s; border-color: rgba(124, 58, 237, 0.15); }
+        .ring:nth-child(3) { width: 56%; height: 56%; animation-delay: -4s; }
+        .ring:nth-child(4) { width: 34%; height: 34%; animation-delay: -6s; border-color: rgba(245, 158, 11, 0.12); }
+
+        @keyframes ringPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+            50% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+        }
+
+        .brand-icon {
+            width: 130px;
+            height: 130px;
+            background: linear-gradient(135deg, var(--primary-cyan), var(--primary-purple));
+            border-radius: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 38px;
+            box-shadow: 
+                0 30px 60px rgba(0, 217, 255, 0.35),
+                0 0 100px rgba(0, 217, 255, 0.25),
+                inset 0 -3px 25px rgba(0, 0, 0, 0.2);
+            animation: iconBounce 4s ease-in-out infinite;
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-icon::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            background: linear-gradient(135deg, var(--primary-cyan), var(--primary-purple), var(--accent-gold), var(--accent-pink));
+            border-radius: 36px;
+            z-index: -1;
+            animation: borderRotate 4s linear infinite;
+        }
+
+        .brand-icon::after {
+            content: '';
+            position: absolute;
+            inset: -20px;
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.1), rgba(124, 58, 237, 0.1));
+            border-radius: 50px;
+            z-index: -2;
+            animation: borderRotate 6s linear infinite reverse;
+            filter: blur(20px);
+        }
+
+        @keyframes borderRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes iconBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-18px); }
+        }
+
+        .brand-icon i {
+            font-size: 60px;
+            color: white;
+            filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.3));
+        }
+
+        .brand-title {
+            font-size: 34px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 12px;
+            letter-spacing: 4px;
+            text-shadow: 0 0 40px rgba(0, 217, 255, 0.6);
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-subtitle {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 45px;
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 特色功能列表 */
+        .brand-features {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            text-align: left;
+            width: 100%;
+            max-width: 300px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-features li {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            padding: 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.4s ease;
+        }
+
+        .brand-features li:hover {
+            padding-left: 12px;
+            color: white;
+        }
+
+        .brand-features li:last-child {
+            border-bottom: none;
+        }
+
+        .brand-features li i {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.25), rgba(124, 58, 237, 0.25));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-cyan);
+            font-size: 18px;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+
+        .brand-features li:hover i {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.4), rgba(124, 58, 237, 0.4));
+            transform: scale(1.1);
+        }
+
+        /* ========== 右侧表单区 ========== */
+        .login-form-section {
+            padding: 60px 55px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.25);
+            position: relative;
+        }
+
+        /* 顶部装饰线 */
+        .login-form-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 217, 255, 0.6), rgba(124, 58, 237, 0.4), transparent);
+        }
+
+        /* Tab 切换器 */
+        .form-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 42px;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 6px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .form-tab {
+            flex: 1;
+            padding: 16px 24px;
+            border: none;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 15px;
+            font-weight: 500;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-tab::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--primary-cyan), var(--primary-purple));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .form-tab span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-tab:hover {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .form-tab.active {
+            color: white;
+            box-shadow: 0 6px 25px rgba(0, 217, 255, 0.35);
+        }
+
+        .form-tab.active::before {
+            opacity: 1;
+        }
+
+        /* 表单面板 */
+        .form-panel {
+            display: none;
+            animation: panelSlide 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .form-panel.active {
+            display: block;
+        }
+
+        @keyframes panelSlide {
+            from {
+                opacity: 0;
+                transform: translateX(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .form-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .form-desc {
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        /* 输入框组 */
+        .input-group-login {
+            margin-bottom: 22px;
+        }
+
+        .input-group-login label {
+            display: block;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 18px;
+            transition: all 0.3s ease;
+            z-index: 2;
+        }
+
+        .form-control-login {
+            width: 100%;
+            padding: 18px 18px 18px 52px;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            color: white;
+            font-size: 15px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .form-control-login::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .form-control-login:focus {
+            outline: none;
+            border-color: var(--primary-cyan);
+            background: rgba(0, 0, 0, 0.55);
+            box-shadow: 
+                0 0 0 4px rgba(0, 217, 255, 0.15),
+                0 0 40px rgba(0, 217, 255, 0.12);
+        }
+
+        .input-wrapper:focus-within i {
+            color: var(--primary-cyan);
+            transform: translateY(-50%) scale(1.15);
+        }
+
+        /* 选项行 */
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .remember-me:hover { color: rgba(255, 255, 255, 0.85); }
+
+        .remember-me input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-cyan);
+            cursor: pointer;
+        }
+
+        .forgot-link {
+            color: var(--primary-cyan);
+            text-decoration: none;
+            font-size: 13px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .forgot-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--primary-cyan);
+            transition: width 0.3s;
+        }
+
+        .forgot-link:hover::after { width: 100%; }
+        .forgot-link:hover { color: var(--accent-gold); text-shadow: 0 0 10px rgba(245, 158, 11, 0.5); }
+
+        /* 提交按钮 */
+        .btn-submit {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-cyan), var(--primary-purple));
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 2px;
+            box-shadow: 0 8px 30px rgba(0, 217, 255, 0.25);
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn-submit:hover::before { left: 100%; }
+
+        .btn-submit:hover {
+            transform: translateY(-4px);
+            box-shadow: 
+                0 20px 50px rgba(0, 217, 255, 0.45),
+                0 0 80px rgba(0, 217, 255, 0.25);
+        }
+
+        .btn-submit:active {
+            transform: translateY(-2px);
+        }
+
+        /* 跳转链接 */
+        .jump-link {
+            text-align: center;
+            margin-top: 28px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+        }
+
+        .jump-link a {
+            color: var(--primary-cyan);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .jump-link a:hover {
+            color: var(--accent-gold);
+            text-shadow: 0 0 25px rgba(245, 158, 11, 0.6);
+        }
+
+        /* 错误提示 */
+        .error-message {
+            background: rgba(255, 82, 82, 0.12);
+            border: 1px solid rgba(255, 82, 82, 0.35);
+            border-radius: 14px;
+            padding: 16px 20px;
+            color: #ff6b6b;
+            font-size: 13px;
+            margin-bottom: 22px;
+            display: none;
+            animation: errorShake 0.5s ease;
+        }
+
+        .error-message.show { display: flex; align-items: center; gap: 12px; }
+
+        @keyframes errorShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        /* 通知消息 */
+        .alert-modern {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 9999;
+            padding: 18px 28px;
+            border-radius: 18px;
+            backdrop-filter: blur(25px);
+            animation: alertSlide 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            max-width: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        @keyframes alertSlide {
+            from { opacity: 0; transform: translateX(100px) scale(0.9); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        .alert-success-modern {
+            background: rgba(34, 197, 94, 0.9);
+            color: white;
+        }
+
+        .alert-error-modern {
+            background: rgba(255, 82, 82, 0.9);
+            color: white;
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 950px) {
+            .login-card {
+                grid-template-columns: 1fr;
+                max-width: 500px;
+            }
+
+            .login-brand {
+                padding: 45px 35px;
+            }
+
+            .brand-icon {
+                width: 90px;
+                height: 90px;
+            }
+
+            .brand-icon i { font-size: 42px; }
+            .brand-title { font-size: 26px; }
+            .brand-features { display: none; }
+            .brand-rings { display: none; }
+
+            .login-form-section {
+                padding: 45px 35px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .login-container { padding: 12px; }
+            .login-card { border-radius: 28px; }
+            .form-title { font-size: 24px; }
+            .brand-title { font-size: 22px; letter-spacing: 2px; }
+            .brand-subtitle { font-size: 14px; }
+            .form-tabs { margin-bottom: 30px; }
+            .form-tab { padding: 14px 16px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body class="login-page">
+    <!-- 宇宙背景 -->
+    <div class="cosmic-bg">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+        <div class="glow-orb orb-4"></div>
+        <div class="mesh-gradient"></div>
+        <div class="stars" id="stars"></div>
+        <div class="floating-shapes">
+            <div class="shape circle"></div>
+            <div class="shape square"></div>
+            <div class="shape triangle"></div>
+            <div class="shape diamond"></div>
+        </div>
+        <div class="fireflies" id="fireflies"></div>
+    </div>
+
+    <!-- 流星效果 -->
+    <div class="meteor-container" id="meteors"></div>
+
+    <!-- 消息提示 -->
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert-modern {% if message.tags == 'success' %}alert-success-modern{% else %}alert-error-modern{% endif %}">
+            <i class="bi {% if message.tags == 'success' %}bi-check-circle-fill{% else %}bi-exclamation-circle-fill{% endif %}"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- 登录容器 -->
+    <div class="login-container">
+        <div class="login-card">
+            <!-- 左侧品牌区 -->
+            <div class="login-brand">
+                <div class="brand-rings">
+                    <div class="ring"></div>
+                    <div class="ring"></div>
+                    <div class="ring"></div>
+                    <div class="ring"></div>
+                </div>
+                <div class="brand-icon">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <h1 class="brand-title">上海杉达学院</h1>
+                <p class="brand-subtitle">校园论坛 · 智慧的碰撞之地</p>
+                
+                <ul class="brand-features">
+                    <li>
+                        <i class="bi bi-lightning-charge-fill"></i>
+                        <span>实时互动 · 发现校园最新动态</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-people-fill"></i>
+                        <span>社群交流 · 连接志同道合的同学</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-shield-check"></i>
+                        <span>安全可靠 · 校园身份认证</span>
+                    </li>
+                    <li>
+                        <i class="bi bi-star-fill"></i>
+                        <span>资源共享 · 学习资料互相传递</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 右侧表单区 -->
+            <div class="login-form-section">
+                <div class="form-tabs">
+                    <button class="form-tab active" onclick="switchTab('login')">
+                        <span>登录</span>
+                    </button>
+                    <button class="form-tab" onclick="switchTab('register')">
+                        <span>注册</span>
+                    </button>
+                </div>
+
+                <!-- 登录表单 -->
+                <div class="form-panel active" id="login-panel">
+                    <h2 class="form-title">欢迎回来</h2>
+                    <p class="form-desc">登录您的校园论坛账号</p>
+
+                    {% if error %}
+                    <div class="error-message show">
+                        <i class="bi bi-exclamation-circle-fill"></i>{{ error }}
+                    </div>
+                    {% endif %}
+
+                    <form method="post" action="{% url 'login' %}">
+                        {% csrf_token %}
+                        <div class="input-group-login">
+                            <label>用户名</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-person-fill"></i>
+                                <input type="text" name="username" class="form-control-login" 
+                                       placeholder="请输入用户名" required>
+                            </div>
+                        </div>
+                        <div class="input-group-login">
+                            <label>密码</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-lock-fill"></i>
+                                <input type="password" name="password" class="form-control-login" 
+                                       placeholder="请输入密码" required>
+                            </div>
+                        </div>
+                        <div class="form-options">
+                            <label class="remember-me">
+                                <input type="checkbox" name="remember">
+                                记住我
+                            </label>
+                            <a href="#" class="forgot-link">忘记密码?</a>
+                        </div>
+                        <button type="submit" class="btn-submit">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>登 录
+                        </button>
+                    </form>
+
+                    <p class="jump-link">
+                        还没有账号? <a href="javascript:void(0)" onclick="switchTab('register')">立即注册</a>
+                    </p>
+                </div>
+
+                <!-- 注册表单 -->
+                <div class="form-panel" id="register-panel">
+                    <h2 class="form-title">创建账号</h2>
+                    <p class="form-desc">加入我们的校园论坛大家庭</p>
+
+                    <form method="post" action="{% url 'register' %}">
+                        {% csrf_token %}
+                        <div class="input-group-login">
+                            <label>用户名</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-person-fill"></i>
+                                <input type="text" name="username" class="form-control-login" 
+                                       placeholder="设置用户名 (3-20位)" required>
+                            </div>
+                        </div>
+                        <div class="input-group-login">
+                            <label>邮箱</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-envelope-fill"></i>
+                                <input type="email" name="email" class="form-control-login" 
+                                       placeholder="请输入学校邮箱" required>
+                            </div>
+                        </div>
+                        <div class="input-group-login">
+                            <label>密码</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-lock-fill"></i>
+                                <input type="password" name="password1" class="form-control-login" 
+                                       placeholder="设置密码 (至少8位)" required>
+                            </div>
+                        </div>
+                        <div class="input-group-login">
+                            <label>确认密码</label>
+                            <div class="input-wrapper">
+                                <i class="bi bi-shield-lock-fill"></i>
+                                <input type="password" name="password2" class="form-control-login" 
+                                       placeholder="再次输入密码" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-submit">
+                            <i class="bi bi-person-plus me-2"></i>注 册
+                        </button>
+                    </form>
+
+                    <p class="jump-link">
+                        已有账号? <a href="javascript:void(0)" onclick="switchTab('login')">立即登录</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 生成星空 - 多层次星星
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starTypes = ['small', 'medium', 'large'];
+            const starColors = ['', 'colored', 'colored-gold', 'colored-purple'];
+            
+            for (let i = 0; i < 120; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                // 随机类型
+                const typeRand = Math.random();
+                if (typeRand < 0.5) star.classList.add('small');
+                else if (typeRand < 0.85) star.classList.add('medium');
+                else star.classList.add('large');
+                
+                // 部分彩色
+                const colorRand = Math.random();
+                if (colorRand < 0.15) star.classList.add('colored');
+                else if (colorRand < 0.25) star.classList.add('colored-gold');
+                else if (colorRand < 0.32) star.classList.add('colored-purple');
+                
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 4 + 's';
+                star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+        createStars();
+
+        // 生成流星
+        function createMeteors() {
+            const meteorContainer = document.getElementById('meteors');
+            const meteorTypes = ['', 'slow', 'fast', 'long', 'gold', 'purple'];
+            
+            // 创建多条流星
+            const meteorConfigs = [
+                { left: '10%', delay: 0, type: '' },
+                { left: '25%', delay: 3, type: 'gold' },
+                { left: '45%', delay: 6, type: 'slow' },
+                { left: '60%', delay: 1.5, type: 'purple' },
+                { left: '75%', delay: 4.5, type: 'fast' },
+                { left: '88%', delay: 8, type: 'long' },
+                { left: '35%', delay: 12, type: '' },
+                { left: '55%', delay: 9, type: 'gold' },
+                { left: '15%', delay: 15, type: 'slow' },
+                { left: '82%', delay: 18, type: 'purple' },
+            ];
+
+            meteorConfigs.forEach(config => {
+                const meteor = document.createElement('div');
+                meteor.className = 'meteor ' + config.type;
+                meteor.style.left = config.left;
+                meteor.style.top = '-100px';
+                meteor.style.animationDelay = config.delay + 's';
+                meteorContainer.appendChild(meteor);
+            });
+        }
+        createMeteors();
+
+        // 生成萤火虫
+        function createFireflies() {
+            const firefliesContainer = document.getElementById('fireflies');
+            for (let i = 0; i < 12; i++) {
+                const firefly = document.createElement('div');
+                firefly.className = 'firefly';
+                firefly.style.left = Math.random() * 100 + '%';
+                firefly.style.top = Math.random() * 100 + '%';
+                firefly.style.animationDelay = Math.random() * 8 + 's';
+                firefly.style.animationDuration = (Math.random() * 4 + 6) + 's';
+                firefliesContainer.appendChild(firefly);
+            }
+        }
+        createFireflies();
+
+        // Tab 切换
+        function switchTab(tab) {
+            const tabs = document.querySelectorAll('.form-tab');
+            const panels = document.querySelectorAll('.form-panel');
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            panels.forEach(p => p.classList.remove('active'));
+            
+            if (tab === 'login') {
+                tabs[0].classList.add('active');
+                document.getElementById('login-panel').classList.add('active');
+            } else {
+                tabs[1].classList.add('active');
+                document.getElementById('register-panel').classList.add('active');
+            }
+        }
+
+        // 自动隐藏提示
+        document.querySelectorAll('.alert-modern').forEach(alert => {
+            setTimeout(() => {
+                alert.style.animation = 'alertSlide 0.5s ease reverse';
+                setTimeout(() => alert.remove(), 500);
+            }, 4000);
+        });
+
+        // 输入框聚焦动效
+        document.querySelectorAll('.form-control-login').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.closest('.input-wrapper').style.transform = 'scale(1.02)';
+            });
+            input.addEventListener('blur', function() {
+                this.closest('.input-wrapper').style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>

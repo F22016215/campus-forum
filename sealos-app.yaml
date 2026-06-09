@@ -1,0 +1,31 @@
+apiVersion: apps.sealos.io/v1
+kind: App
+metadata:
+  name: campus-forum
+  annotations:
+    description: 上海杉达学院校园论坛
+spec:
+  appName: campus-forum
+  appVersion: v1
+  image: ghcr.io/yourusername/campus-forum:latest
+  port: 8000
+  terminals:
+    - name: web
+      description: Web界面
+  env:
+    - name: DEBUG
+      value: "False"
+    - name: ALLOWED_HOSTS
+      value: "*"
+  volumes:
+    - name: database
+      path: /app/db.sqlite3
+      type: persistentVolumeClaim
+      capacity: 1Gi
+  resources:
+    cpu: 500m
+    memory: 512Mi
+ 对外访问:
+    enable: true
+    port: 8000
+    protocol: HTTP

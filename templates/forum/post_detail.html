@@ -1,0 +1,406 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ post.title }} - 校园论坛{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- 帖子内容 -->
+        <div class="card mb-4 animate-fadeInUp">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="{% url 'index' %}">首页</a></li>
+                        <li class="breadcrumb-item">
+                            <a href="{% url 'category_posts' post.category.id %}">{{ post.category.name }}</a>
+                        </li>
+                        <li class="breadcrumb-item active">帖子详情</li>
+                    </ol>
+                </nav>
+                {% if user == post.author %}
+                <div class="btn-group btn-group-sm">
+                    <a href="{% url 'edit_post' post.id %}" class="btn btn-outline-primary">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="{% url 'delete_post' post.id %}" class="btn btn-outline-danger">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3 flex-wrap gap-2">
+                    {% if post.is_pinned %}
+                    <span class="badge bg-danger">
+                        <i class="bi bi-pin-angle-fill"></i> 置顶
+                    </span>
+                    {% endif %}
+                    <span class="badge bg-info">
+                        <i class="bi {{ post.category.icon }} me-1"></i>{{ post.category.name }}
+                    </span>
+                </div>
+
+                <h2 class="card-title mb-4 text-white fw-bold">
+                    {{ post.title }}
+                </h2>
+
+                <div class="d-flex align-items-center mb-4 text-muted small flex-wrap gap-4">
+                    <a href="{% url 'user_profile' post.author.username %}"
+                       class="text-decoration-none d-flex align-items-center gap-2 hover-lift">
+                        <div class="avatar-circle bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center user-avatar"
+                             style="width:40px;height:40px;font-size:16px;">
+                            {{ post.author.username|slice:":1"|upper }}
+                        </div>
+                        <strong class="text-white">{{ post.author.username }}</strong>
+                    </a>
+                    <span class="d-flex align-items-center gap-1">
+                        <i class="bi bi-clock"></i>{{ post.created_at|date:"Y-m-d H:i" }}
+                    </span>
+                    <span class="d-flex align-items-center gap-1">
+                        <i class="bi bi-eye"></i>{{ post.view_count }} 浏览
+                    </span>
+                    {% if post.updated_at != post.created_at %}
+                    <span class="text-warning d-flex align-items-center gap-1">
+                        <i class="bi bi-pencil"></i>编辑于 {{ post.updated_at|date:"Y-m-d H:i" }}
+                    </span>
+                    {% endif %}
+                </div>
+
+                <hr class="my-4" style="border-color: rgba(255,255,255,0.08);">
+
+                <div class="post-content mt-4" style="line-height:2;font-size:1.05rem;">
+                    {{ post.content|linebreaksbr }}
+                </div>
+
+                <hr class="my-4" style="border-color: rgba(255,255,255,0.08);">
+
+                <!-- 点赞按钮 -->
+                <div class="d-flex align-items-center gap-3 mt-4">
+                    {% if user.is_authenticated %}
+                    <button id="like-post-btn"
+                            class="btn {% if user_liked_post %}btn-primary{% else %}btn-outline-primary{% endif %} like-btn"
+                            onclick="togglePostLike({{ post.id }})">
+                        <i class="bi bi-hand-thumbs-up me-2"></i>
+                        <span id="like-text">
+                            {% if user_liked_post %}已点赞{% else %}点赞{% endif %}
+                        </span>
+                        <span id="like-count" class="badge bg-light text-dark ms-2">{{ post.like_count }}</span>
+                    </button>
+                    <a href="javascript:history.back()" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>返回
+                    </a>
+                    {% else %}
+                    <a href="{% url 'login' %}?next={% url 'post_detail' post.id %}"
+                       class="btn btn-outline-primary">
+                        <i class="bi bi-hand-thumbs-up me-2"></i>点赞
+                        <span class="badge bg-light text-dark ms-2">{{ post.like_count }}</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 评论区 -->
+        <div class="card animate-fadeInUp" style="animation-delay: 0.1s;">
+            <div class="card-header">
+                <h5 class="mb-0 d-flex align-items-center gap-2">
+                    <i class="bi bi-chat-dots" style="color:#00D9FF;"></i>评论
+                    <span class="badge bg-primary ms-2">{{ post.comment_count }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if user.is_authenticated %}
+                <!-- 评论表单 -->
+                <form id="comment-form" class="mb-4" onsubmit="submitComment(event, {{ post.id }})">
+                    {% csrf_token %}
+                    <input type="hidden" name="parent_id" id="parent-id" value="">
+                    <div class="mb-3">
+                        <label class="form-label small text-muted" id="reply-hint">
+                            发表评论
+                        </label>
+                        <textarea name="content" id="comment-content"
+                                  class="form-control" rows="4"
+                                  placeholder="写下你的精彩评论..."></textarea>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span id="cancel-reply" class="text-primary small" style="cursor:pointer;display:none;"
+                              onclick="cancelReply()">
+                            <i class="bi bi-x-circle me-1"></i>取消回复
+                        </span>
+                        <button type="submit" class="btn btn-primary ms-auto">
+                            <i class="bi bi-send me-2"></i>发表评论
+                        </button>
+                    </div>
+                </form>
+                {% else %}
+                <div class="text-center py-4 mb-4 rounded" style="background: linear-gradient(135deg, rgba(0,217,255,0.08), rgba(124,58,237,0.06));">
+                    <div class="mb-3">
+                        <i class="bi bi-chat-square-text" style="font-size: 3rem; background: linear-gradient(135deg, #00D9FF, #7C3AED); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+                    </div>
+                    <p class="mb-3 text-muted">登录后参与评论</p>
+                    <a href="{% url 'login' %}?next={% url 'post_detail' post.id %}"
+                       class="btn btn-primary">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>登录评论
+                    </a>
+                </div>
+                {% endif %}
+
+                <!-- 评论列表 -->
+                <div id="comments-container">
+                    {% for comment in comments %}
+                    <div class="comment-item {% if comment.parent %}ms-5{% endif %}"
+                         id="comment-{{ comment.id }}">
+                        <div class="d-flex">
+                            <div class="me-3 flex-shrink-0">
+                                <div class="avatar-circle bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center user-avatar"
+                                     style="width:42px;height:42px;font-size:16px; cursor: pointer;">
+                                    {{ comment.author.username|slice:":1"|upper }}
+                                </div>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex align-items-center mb-2 flex-wrap gap-2">
+                                    <a href="{% url 'user_profile' comment.author.username %}"
+                                       class="text-decoration-none fw-bold" style="color: #00D9FF;">
+                                        {{ comment.author.username }}
+                                    </a>
+                                    {% if comment.parent %}
+                                    <small class="text-muted d-flex align-items-center gap-1">
+                                        <i class="bi bi-reply"></i>回复
+                                        <span style="color:#7C3AED;">{{ comment.parent.author.username }}</span>
+                                    </small>
+                                    {% endif %}
+                                    <small class="text-muted">{{ comment.created_at|date:"Y-m-d H:i" }}</small>
+                                </div>
+                                <p class="mb-2" style="line-height:1.7;">{{ comment.content }}</p>
+                                <div class="d-flex align-items-center gap-4 small">
+                                    {% if user.is_authenticated %}
+                                    <span class="text-muted like-btn"
+                                          style="cursor:pointer;"
+                                          onclick="toggleCommentLike({{ comment.id }})">
+                                        <i class="bi bi-hand-thumbs-up me-1
+                                           {% if comment.id in liked_comment_ids %}text-primary{% endif %}"
+                                           id="comment-like-icon-{{ comment.id }}"></i>
+                                        <span id="comment-like-count-{{ comment.id }}">{{ comment.like_count }}</span>
+                                    </span>
+                                    <span class="text-muted hover-lift" style="cursor:pointer;"
+                                          onclick="replyToComment({{ comment.id }}, '{{ comment.author.username }}')">
+                                        <i class="bi bi-reply me-1"></i>回复
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="empty-state">
+                        <i class="bi bi-chat-square-text"></i>
+                        <h5>暂无评论</h5>
+                        <p>来发表第一条评论吧！</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 侧边栏 -->
+    <div class="col-lg-4">
+        <!-- 作者信息 -->
+        <div class="card mb-4 hover-lift">
+            <div class="card-header" style="background: linear-gradient(135deg, rgba(0,217,255,0.1), rgba(124,58,237,0.08));">
+                <h6 class="mb-0 d-flex align-items-center gap-2">
+                    <i class="bi bi-person" style="color:#00D9FF;"></i>作者信息
+                </h6>
+            </div>
+            <div class="card-body text-center py-4">
+                <div class="mb-3">
+                    <div class="avatar-circle bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center user-avatar"
+                         style="width:85px;height:85px;font-size:34px; cursor: pointer;">
+                        {{ post.author.username|slice:":1"|upper }}
+                    </div>
+                </div>
+                <h5 class="mb-2">
+                    <a href="{% url 'user_profile' post.author.username %}"
+                       class="text-decoration-none fw-semibold" style="color: #00D9FF;">
+                        {{ post.author.username }}
+                    </a>
+                </h5>
+                <p class="text-muted small mb-3">
+                    <i class="bi bi-mortarboard-fill me-1"></i>
+                    {{ post.author.profile.university|default:"上海杉达学院" }}
+                </p>
+                <div class="row text-center py-3" style="background:rgba(0,0,0,0.2);border-radius:12px;">
+                    <div class="col-4">
+                        <h5 class="text-primary mb-0">{{ post.author.profile.post_count }}</h5>
+                        <small class="text-muted">帖子</small>
+                    </div>
+                    <div class="col-4" style="border-left:1px solid rgba(255,255,255,0.1);border-right:1px solid rgba(255,255,255,0.1);">
+                        <h5 class="text-success mb-0">{{ post.author.profile.comment_count }}</h5>
+                        <small class="text-muted">评论</small>
+                    </div>
+                    <div class="col-4">
+                        <h5 class="text-info mb-0">{{ post.author.profile.like_received }}</h5>
+                        <small class="text-muted">获赞</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 帖子信息 -->
+        <div class="card hover-lift">
+            <div class="card-header" style="background: linear-gradient(135deg, rgba(34,222,129,0.1), rgba(32,191,107,0.08));">
+                <h6 class="mb-0 d-flex align-items-center gap-2">
+                    <i class="bi bi-info-circle" style="color:#26de81;"></i>帖子信息
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-3 d-flex align-items-center gap-3">
+                        <i class="bi bi-clock" style="color:#00D9FF;font-size:1.2rem;"></i>
+                        <div>
+                            <span class="text-muted small d-block">发布于</span>
+                            <span>{{ post.created_at|date:"Y-m-d H:i" }}</span>
+                        </div>
+                    </li>
+                    <li class="mb-3 d-flex align-items-center gap-3">
+                        <i class="bi bi-eye" style="color:#7C3AED;font-size:1.2rem;"></i>
+                        <div>
+                            <span class="text-muted small d-block">浏览量</span>
+                            <span>{{ post.view_count }} 次</span>
+                        </div>
+                    </li>
+                    <li class="mb-3 d-flex align-items-center gap-3">
+                        <i class="bi bi-hand-thumbs-up" style="color:#ff6b6b;font-size:1.2rem;"></i>
+                        <div>
+                            <span class="text-muted small d-block">点赞数</span>
+                            <span>{{ post.like_count }} 个</span>
+                        </div>
+                    </li>
+                    <li class="d-flex align-items-center gap-3">
+                        <i class="bi bi-chat-dots" style="color:#26de81;font-size:1.2rem;"></i>
+                        <div>
+                            <span class="text-muted small d-block">评论数</span>
+                            <span>{{ post.comment_count }} 条</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 快捷操作 -->
+        <div class="card mt-4 hover-lift">
+            <div class="card-header">
+                <h6 class="mb-0 d-flex align-items-center gap-2">
+                    <i class="bi bi-lightning" style="color:#F59E0B;"></i>快捷操作
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'create_post' %}" class="btn btn-outline-primary py-2">
+                        <i class="bi bi-plus-circle me-2"></i>发布新帖
+                    </a>
+                    <a href="{% url 'index' %}" class="btn btn-outline-success py-2">
+                        <i class="bi bi-house me-2"></i>返回首页
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 帖子点赞
+function togglePostLike(postId) {
+    fetch(`/api/like/post/${postId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCsrfToken(),
+        },
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            const btn = document.getElementById('like-post-btn');
+            document.getElementById('like-count').textContent = data.like_count;
+            if (data.liked) {
+                btn.classList.remove('btn-outline-primary');
+                btn.classList.add('btn-primary');
+                document.getElementById('like-text').textContent = '已点赞';
+            } else {
+                btn.classList.remove('btn-primary');
+                btn.classList.add('btn-outline-primary');
+                document.getElementById('like-text').textContent = '点赞';
+            }
+        }
+    });
+}
+
+// 评论点赞
+function toggleCommentLike(commentId) {
+    fetch(`/api/like/comment/${commentId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCsrfToken(),
+        },
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById(`comment-like-count-${commentId}`).textContent = data.like_count;
+            const icon = document.getElementById(`comment-like-icon-${commentId}`);
+            if (data.liked) {
+                icon.classList.add('text-primary');
+            } else {
+                icon.classList.remove('text-primary');
+            }
+        }
+    });
+}
+
+// 提交评论
+function submitComment(event, postId) {
+    event.preventDefault();
+    const form = document.getElementById('comment-form');
+    const formData = new FormData(form);
+
+    fetch(`/api/comment/${postId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCsrfToken(),
+        },
+        body: formData,
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert(data.error || '评论失败');
+        }
+    });
+}
+
+// 回复评论
+function replyToComment(commentId, username) {
+    document.getElementById('parent-id').value = commentId;
+    document.getElementById('reply-hint').textContent = `回复 @${username}`;
+    document.getElementById('cancel-reply').style.display = 'inline';
+    document.getElementById('comment-content').focus();
+    document.getElementById('comment-content').scrollIntoView({ behavior: 'smooth' });
+}
+
+// 取消回复
+function cancelReply() {
+    document.getElementById('parent-id').value = '';
+    document.getElementById('reply-hint').textContent = '发表评论';
+    document.getElementById('cancel-reply').style.display = 'none';
+}
+
+function getCsrfToken() {
+    return document.querySelector('[name=csrfmiddlewaretoken]').value;
+}
+</script>
+{% endblock %}
